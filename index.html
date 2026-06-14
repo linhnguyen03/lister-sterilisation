@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lister and Surgical Sterilisation Vocabulary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a2635;
+  --paper:#f3f5f7;
+  --accent:#2c6e8a;
+  --muted:#5a6e7a;
+  --border:#c0d0da;
+  --card:#fff;
+  --success:#2d6a4f;
+  --error:#c0392b;
+  --vi:#7a4f9a
+}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);font-size:17px}
+h1,h2,h3{font-family:'Playfair Display',serif}
+#app{max-width:700px;margin:0 auto;padding:1.5rem 1rem}
+.header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid var(--border)}
+.header-icon{font-size:42px;margin-bottom:6px}
+.header h1{font-size:27px;color:var(--ink);margin-bottom:4px}
+.header p{color:var(--muted);font-size:16px}
+.tabs{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
+.tab{flex:1;padding:11px;font-size:15px;font-weight:600;background:transparent;border:none;cursor:pointer;color:var(--muted);font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.tab.active{background:var(--ink);color:#fff}
+.search-bar input{width:100%;padding:10px 13px;border:1px solid var(--border);border-radius:6px;font-size:16px;background:var(--card);font-family:'Source Sans 3',sans-serif;color:var(--ink);margin-bottom:1rem}
+.word-list{display:flex;flex-direction:column;gap:8px}
+.word-entry{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.word-entry:hover{border-color:var(--accent)}
+.word-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;gap:10px}
+.word-title{font-family:'Playfair Display',serif;font-size:19px;flex:1}
+.word-pos{font-size:12px;color:var(--accent);font-weight:600;text-transform:uppercase;background:#daeaf2;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.word-body{padding:0 16px 15px;border-top:1px solid var(--border);display:none}
+.word-body.open{display:block}
+.definition{font-size:16px;line-height:1.75;margin-top:11px}
+.vi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--vi);margin-top:10px;margin-bottom:2px}
+.vi-translation{font-size:15px;color:var(--vi);line-height:1.7;padding-left:12px;border-left:2px solid #d0b8e8;font-style:italic}
+.example{font-size:15px;color:var(--muted);font-style:italic;margin-top:7px;padding-left:12px;border-left:2px solid var(--border)}
+.ox-link{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--accent);margin-top:9px;text-decoration:none}
+.ox-link:hover{text-decoration:underline}
+.fc-progress{font-size:15px;color:var(--muted);text-align:center;margin-bottom:12px}
+.fc-card{perspective:800px;height:260px;margin-bottom:1.5rem;cursor:pointer}
+.fc-inner{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;border:1px solid var(--border)}
+.fc-front{background:var(--ink);color:#fff}
+.fc-front h2{font-size:26px;color:#fff;text-align:center;line-height:1.3}
+.fc-front p{font-size:14px;color:rgba(255,255,255,.45);margin-top:8px}
+.fc-back{background:var(--card);transform:rotateY(180deg);overflow:hidden}
+.fc-back .pos{font-size:13px;color:var(--accent);font-weight:600;text-transform:uppercase;margin-bottom:6px}
+.fc-back .def{font-size:14px;color:var(--ink);text-align:center;line-height:1.65}
+.fc-back .vi{font-size:13px;color:var(--vi);font-style:italic;text-align:center;margin-top:6px;line-height:1.5}
+.fc-nav{display:flex;gap:8px;justify-content:center}
+.fc-nav button{padding:10px 22px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-size:15px;color:var(--ink)}
+.fc-nav button:hover{background:var(--border)}
+.fc-nav button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shuffle-btn{display:block;margin:0 auto 1rem;padding:8px 18px;font-size:14px;border:1px solid var(--border);border-radius:6px;background:transparent;cursor:pointer;font-family:'Source Sans 3',sans-serif;color:var(--muted)}
+.shuffle-btn:hover{background:var(--border)}
+.quiz-meta{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:1rem}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:1.5rem}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s;border-radius:2px}
+.quiz-q{background:var(--ink);color:#fff;border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:1rem}
+.qtype{font-size:12px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.qtext{font-size:16px;line-height:1.65}
+.qword{font-family:'Playfair Display',serif;font-size:21px;color:#fff}
+.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:1rem}
+.choice{padding:13px 16px;border:1px solid var(--border);border-radius:8px;background:var(--card);cursor:pointer;font-size:15px;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--ink);line-height:1.5;transition:border-color .15s,background .15s}
+.choice:hover{border-color:var(--accent);background:#daeaf2}
+.choice.correct{background:#e8f5ee;border-color:var(--success);color:var(--success);cursor:default}
+.choice.wrong{background:#fdf0ee;border-color:var(--error);color:var(--error);cursor:default}
+.choice.disabled{cursor:default;pointer-events:none}
+.feedback{font-size:15px;padding:11px 15px;border-radius:8px;margin-bottom:1rem;display:none;line-height:1.6}
+.feedback.show{display:block}
+.feedback.correct{background:#e8f5ee;color:var(--success)}
+.feedback.wrong{background:#fdf0ee;color:var(--error)}
+.next-btn{width:100%;padding:12px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;display:none}
+.next-btn.show{display:block}
+.result-box{text-align:center;padding:2.5rem 2rem;background:var(--card);border-radius:14px;border:1px solid var(--border)}
+.score-big{font-size:64px;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif}
+.result-box h2{font-size:26px;margin-bottom:6px}
+.result-box p{color:var(--muted);font-size:16px;margin:8px 0 1.5rem}
+.restart-btn{padding:12px 30px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-icon">🏥</div>
+    <h1>Lister &amp; Surgical Sterilisation</h1>
+    <p>37 words &amp; phrases — with Vietnamese translations</p>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tab-glossary" onclick="showTab('glossary')">📖 Glossary</button>
+    <button class="tab" id="tab-flashcards" onclick="showTab('flashcards')">🃏 Flashcards</button>
+    <button class="tab" id="tab-quiz" onclick="showTab('quiz')">✏️ Quiz</button>
+  </div>
+  <div id="glossary-tab"></div>
+  <div id="flashcards-tab" style="display:none"></div>
+  <div id="quiz-tab" style="display:none"></div>
+</div>
+
+<script>
+var WORDS = [
+  {
+    word:"infections",pos:"noun",
+    def:"illnesses caused by bacteria, viruses or other microorganisms entering the body",
+    vi:"(n) Nhiễm trùng — bệnh do vi khuẩn, virus hoặc vi sinh vật xâm nhập vào cơ thể gây ra",
+    ex:"Washing your hands regularly is one of the most effective ways to prevent the spread of infections.",
+    quizSentences:[
+      "The hospital introduced strict hygiene protocols to reduce the number of _____ acquired by patients during their stay.",
+      "Skin _____ can develop rapidly if an open wound is not cleaned and covered properly.",
+      "A course of antibiotics was prescribed to treat the bacterial _____ in his left ear."
+    ]
+  },
+  {
+    word:"wounds",pos:"noun",
+    def:"injuries to the body in which the skin or flesh is cut or broken, especially by a weapon or accident",
+    vi:"(n) Vết thương — tổn thương da hoặc mô do tai nạn hoặc vũ khí gây ra",
+    ex:"Field medics treated the soldiers' wounds under difficult conditions during the battle.",
+    quizSentences:[
+      "The nurse cleaned and dressed the _____ carefully to prevent any risk of infection.",
+      "Deep _____ that cannot be closed with a bandage often require stitches.",
+      "The surgeon examined the patient's _____ and decided that immediate surgery was necessary."
+    ]
+  },
+  {
+    word:"object",pos:"noun",
+    def:"a thing that can be seen and touched; a material item",
+    vi:"(n) Vật thể, đồ vật — thứ có thể nhìn thấy và chạm vào được",
+    ex:"Any object used during surgery must be completely free from harmful microorganisms.",
+    quizSentences:[
+      "The child swallowed a small _____ and was taken to hospital for observation.",
+      "Every _____ in the laboratory was labelled and stored in a specific location.",
+      "The strange _____ found at the site turned out to be a fragment of an ancient tool."
+    ]
+  },
+  {
+    word:"obstacles",pos:"noun",
+    def:"things that make it difficult to do or achieve something; barriers or problems to overcome",
+    vi:"(n) Trở ngại, rào cản — những thứ gây khó khăn cho việc đạt được mục tiêu",
+    ex:"The team faced numerous obstacles during the project but eventually delivered the results on time.",
+    quizSentences:[
+      "The main _____ to progress was a lack of funding and political support.",
+      "She overcame significant _____ to become the first woman to lead the organisation.",
+      "Removing trade _____ between the two countries led to a significant boost in economic activity."
+    ]
+  },
+  {
+    word:"bleeding",pos:"noun",
+    def:"the process of losing blood from the body as a result of injury or illness",
+    vi:"(n) Chảy máu — quá trình mất máu do chấn thương hoặc bệnh tật",
+    ex:"Applying firm pressure to the wound helped slow the bleeding until medical help arrived.",
+    quizSentences:[
+      "The _____ from the cut was severe enough to require emergency treatment at the hospital.",
+      "Internal _____ is particularly dangerous because it is not always visible from the outside.",
+      "The surgeon worked quickly to stop the _____ before the patient's condition worsened."
+    ]
+  },
+  {
+    word:"tying off the ends",pos:"phrase",
+    def:"securing the cut ends of blood vessels with thread or suture to prevent blood loss during surgery",
+    vi:"(cụm từ) Thắt đầu mạch máu — buộc chặt các đầu mạch máu bị cắt để ngăn chảy máu trong phẫu thuật",
+    ex:"The technique of tying off the ends of blood vessels was a major advance in controlling surgical bleeding.",
+    quizSentences:[
+      "Surgeons were trained in _____ blood vessels to prevent dangerous blood loss during operations.",
+      "The procedure of _____ cut arteries made longer and safer operations possible for the first time.",
+      "Without the technique of _____ blood vessels, even simple amputations often proved fatal."
+    ]
+  },
+  {
+    word:"vessels",pos:"noun",
+    def:"tubes in the body that carry blood; also a ship or large boat",
+    vi:"(n) Mạch máu / Tàu thuyền — ống dẫn máu trong cơ thể; cũng có nghĩa là tàu thuyền lớn",
+    ex:"Blood vessels carry oxygen and nutrients to every part of the body.",
+    quizSentences:[
+      "The surgeon carefully repaired the damaged blood _____ to restore normal circulation.",
+      "Tiny blood _____ called capillaries connect arteries to veins throughout the body.",
+      "A blockage in one of the main _____ supplying the heart can cause a heart attack."
+    ]
+  },
+  {
+    word:"threads",pos:"noun",
+    def:"thin strands of material used for sewing or, in surgery, for stitching wounds or tying blood vessels",
+    vi:"(n) Chỉ khâu / Sợi chỉ — sợi mỏng dùng để khâu vết thương hoặc buộc mạch máu trong phẫu thuật",
+    ex:"Fine surgical threads were used to close the incision after the operation was completed.",
+    quizSentences:[
+      "The surgeon used dissolvable _____ to stitch the internal tissue so they did not need to be removed later.",
+      "Thin _____ called ligatures were tied around blood vessels to stop them from bleeding.",
+      "The seamstress worked with such fine _____ that the stitching was nearly invisible."
+    ]
+  },
+  {
+    word:"anaesthesia",pos:"noun",
+    def:"the use of drugs to make a patient unable to feel pain during a medical procedure",
+    vi:"(n) Gây mê / Gây tê — dùng thuốc để bệnh nhân không cảm thấy đau trong quá trình phẫu thuật",
+    ex:"The introduction of anaesthesia in the nineteenth century transformed the experience of surgery.",
+    quizSentences:[
+      "The patient was placed under general _____ before the four-hour operation began.",
+      "Before the discovery of _____, surgeons had to operate as fast as possible to reduce the patient's suffering.",
+      "Local _____ was used to numb only the area around the tooth before it was extracted."
+    ]
+  },
+  {
+    word:"agony",pos:"noun",
+    def:"extreme physical or mental pain or suffering",
+    vi:"(n) Đau đớn tột cùng — cơn đau thể xác hoặc tinh thần ở mức độ rất dữ dội",
+    ex:"The patient was in agony after the accident and was given strong painkillers immediately.",
+    quizSentences:[
+      "She described the hours of waiting for news as pure _____.",
+      "Early surgical patients endured _____ because there were no effective painkillers available.",
+      "The _____ of the injury was clear from the expression on his face."
+    ]
+  },
+  {
+    word:"unconquered",pos:"adj",
+    def:"not yet overcome, defeated or solved; still presenting a challenge",
+    vi:"(adj) Chưa bị chinh phục — chưa được giải quyết hoặc vượt qua",
+    ex:"For centuries, many infectious diseases remained unconquered despite enormous medical effort.",
+    quizSentences:[
+      "The mountain summit remained _____ until a team finally reached it in 1953.",
+      "Certain forms of cancer remain _____ by current medical science.",
+      "The _____ territory stretched for hundreds of miles beyond the known frontier."
+    ]
+  },
+  {
+    word:"Amputations",pos:"noun",
+    def:"surgical operations in which a limb or part of the body is cut off",
+    vi:"(n) Phẫu thuật cắt cụt — các ca mổ loại bỏ một chi hoặc bộ phận cơ thể",
+    ex:"In the nineteenth century, amputations were performed frequently on the battlefield to prevent the spread of infection.",
+    quizSentences:[
+      "Advances in surgical technique have greatly reduced the number of _____ required following serious accidents.",
+      "The surgeon explained that _____ of the lower limb might be necessary if the infection continued to spread.",
+      "Wartime _____ were often carried out without adequate anaesthesia, causing immense suffering."
+    ]
+  },
+  {
+    word:"mortality",pos:"noun",
+    def:"the number of deaths in a particular situation or period; the state of being subject to death",
+    vi:"(n) Tỷ lệ tử vong / Cái chết — số ca tử vong trong một hoàn cảnh nhất định",
+    ex:"The introduction of vaccines dramatically reduced child mortality rates across the world.",
+    quizSentences:[
+      "The hospital's _____ rate fell significantly after the new infection control procedures were introduced.",
+      "High _____ from preventable diseases remains a serious problem in parts of the developing world.",
+      "Researchers studied the _____ data from several decades to identify patterns in the causes of death."
+    ]
+  },
+  {
+    word:"postoperative",pos:"adj",
+    def:"relating to the period of time immediately after a surgical operation",
+    vi:"(adj) Sau phẫu thuật — liên quan đến giai đoạn ngay sau khi thực hiện ca mổ",
+    ex:"Postoperative care is essential to ensure patients recover safely and avoid complications.",
+    quizSentences:[
+      "The patient was monitored closely during the _____ period for any signs of infection.",
+      "_____ pain is managed through a combination of medication and rest.",
+      "Nurses play a vital role in providing _____ support to help patients regain their strength."
+    ]
+  },
+  {
+    word:"surgeons",pos:"noun",
+    def:"doctors who are trained to perform operations on the body",
+    vi:"(n) Bác sĩ phẫu thuật — bác sĩ được đào tạo để thực hiện các ca mổ trên cơ thể",
+    ex:"Surgeons spend many years in training before they are qualified to operate independently.",
+    quizSentences:[
+      "The team of _____ worked for twelve hours to repair the damage caused by the accident.",
+      "Pioneering _____ in the nineteenth century transformed medicine with their discoveries.",
+      "Not all _____ specialise in the same area — some focus on the heart, others on the brain."
+    ]
+  },
+  {
+    word:"subsequent",pos:"adj",
+    def:"coming after or following something in time or order",
+    vi:"(adj) Tiếp theo, sau đó — xảy ra sau một sự kiện hoặc hành động nào đó",
+    ex:"The initial test was promising, and subsequent experiments confirmed the findings.",
+    quizSentences:[
+      "The first meeting went well, and _____ discussions led to a formal agreement being signed.",
+      "The storm caused significant damage, and _____ flooding affected thousands of homes.",
+      "She published her first paper in 2018, and her _____ research built on those findings."
+    ]
+  },
+  {
+    word:"hygiene",pos:"noun",
+    def:"the practice of keeping yourself and your surroundings clean in order to prevent illness and disease",
+    vi:"(n) Vệ sinh — thực hành giữ gìn sạch sẽ để ngăn ngừa bệnh tật",
+    ex:"Good personal hygiene is particularly important in environments where food is prepared.",
+    quizSentences:[
+      "The food safety inspection highlighted several serious _____ failures in the kitchen.",
+      "Teaching children basic _____ habits early in life can prevent many common illnesses.",
+      "Poor _____ in the hospital ward contributed to the spread of the infection among patients."
+    ]
+  },
+  {
+    word:"transmitting",pos:"verb",
+    def:"passing or spreading something, such as a disease or signal, from one person or place to another",
+    vi:"(v) Truyền, lây lan — chuyển hoặc phát tán điều gì đó từ nơi này sang nơi khác",
+    ex:"Mosquitoes are capable of transmitting serious diseases including malaria and dengue fever.",
+    quizSentences:[
+      "The study investigated how the virus was _____ between individuals in crowded environments.",
+      "The radio tower was responsible for _____ the broadcast signal across the entire region.",
+      "Unwashed hands are a common means of _____ bacteria from one surface to another."
+    ]
+  },
+  {
+    word:"microbes",pos:"noun",
+    def:"microorganisms, especially those that cause disease; bacteria and similar tiny living things",
+    vi:"(n) Vi khuẩn, vi sinh vật — sinh vật cực nhỏ, đặc biệt là những loại gây bệnh",
+    ex:"Many microbes are harmless or even beneficial, but some can cause serious illness.",
+    quizSentences:[
+      "Scientists are studying how certain _____ in the gut influence mood and mental health.",
+      "The sterilisation process was designed to kill all _____ present on the surgical instruments.",
+      "Some _____ are able to survive in extreme conditions such as very high temperatures or acidic environments."
+    ]
+  },
+  {
+    word:"merchant",pos:"noun",
+    def:"a person who buys and sells goods, especially in large quantities or as a trader",
+    vi:"(n) Thương nhân — người mua bán hàng hoá, đặc biệt với số lượng lớn",
+    ex:"A wealthy wine merchant funded the construction of the new town hall in the eighteenth century.",
+    quizSentences:[
+      "The _____ traded spices and silk along the ancient routes connecting Asia and Europe.",
+      "His father was a successful _____ who had built up a trading business over thirty years.",
+      "The city's prosperity in the medieval period was built on the wealth of its _____ class."
+    ]
+  },
+  {
+    word:"amateur",pos:"adj",
+    def:"doing something as a hobby rather than as a paid profession; not professional",
+    vi:"(adj) Nghiệp dư — làm điều gì đó như một sở thích, không phải nghề nghiệp chuyên nghiệp",
+    ex:"Despite being an amateur photographer, her work was exhibited in a professional gallery.",
+    quizSentences:[
+      "The _____ scientist conducted experiments in his garden shed that eventually led to a major discovery.",
+      "The football club started as an _____ team before becoming fully professional in the 1990s.",
+      "Many important historical discoveries have been made by _____ archaeologists and enthusiasts."
+    ]
+  },
+  {
+    word:"coagulation",pos:"noun",
+    def:"the process by which blood changes from a liquid to a semi-solid state to stop bleeding; clotting",
+    vi:"(n) Đông máu — quá trình máu chuyển từ lỏng sang đặc để ngừng chảy máu",
+    ex:"Damage to the liver can interfere with the body's coagulation process, making bleeding difficult to stop.",
+    quizSentences:[
+      "The blood test measured the patient's _____ levels to check whether clotting was occurring normally.",
+      "Certain medications can affect _____, increasing the risk of excessive bleeding after injury.",
+      "Lister studied the mechanisms of blood _____ as part of his early research into wound healing."
+    ]
+  },
+  {
+    word:"fractures",pos:"noun",
+    def:"breaks or cracks in a bone",
+    vi:"(n) Gãy xương — vết nứt hoặc gãy trong xương",
+    ex:"X-rays revealed multiple fractures in her wrist following the fall from her bicycle.",
+    quizSentences:[
+      "Elderly people are particularly vulnerable to _____ of the hip following a fall.",
+      "The footballer suffered stress _____ in both feet due to the intensity of his training programme.",
+      "Simple _____ can often be treated with a cast, while more complex breaks may require surgery."
+    ]
+  },
+  {
+    word:"compound",pos:"adj",
+    def:"consisting of two or more parts; in medicine, describing a fracture in which the broken bone pierces the skin",
+    vi:"(adj) Phức hợp / Hở — gồm nhiều phần; trong y học, chỉ gãy xương hở khi xương đâm xuyên qua da",
+    ex:"A compound fracture is far more dangerous than a simple break because it exposes the bone to infection.",
+    quizSentences:[
+      "The cyclist suffered a _____ fracture of the tibia when her leg was trapped under the vehicle.",
+      "The word 'sunflower' is a _____ noun formed from two separate words.",
+      "The treatment of _____ fractures requires careful cleaning of the wound as well as setting the bone."
+    ]
+  },
+  {
+    word:"cast",pos:"noun",
+    def:"a hard covering made of plaster or fibreglass used to protect and support a broken bone while it heals",
+    vi:"(n) Bột bó xương — lớp bọc cứng dùng để bảo vệ và cố định xương gãy trong quá trình lành",
+    ex:"He wore a cast on his arm for six weeks after breaking it during a skiing accident.",
+    quizSentences:[
+      "The doctor fitted a _____ to immobilise the broken ankle and prevent further damage.",
+      "She had to keep the _____ dry whenever she showered, which proved difficult in the summer heat.",
+      "After the _____ was removed, she needed several weeks of physiotherapy to regain full movement."
+    ]
+  },
+  {
+    word:"spontaneously",pos:"adv",
+    def:"happening or done in a natural way without being planned or caused by something external",
+    vi:"(adv) Tự phát, tự nhiên — xảy ra một cách tự nhiên mà không có kế hoạch hoặc nguyên nhân bên ngoài",
+    ex:"The fire appeared to start spontaneously, although investigators suspected an electrical fault.",
+    quizSentences:[
+      "The crowd _____ broke into applause when the performer finished the final song.",
+      "The rash disappeared _____ after a few days without any treatment being applied.",
+      "She _____ offered to help without being asked, which the team greatly appreciated."
+    ]
+  },
+  {
+    word:"germs",pos:"noun",
+    def:"microorganisms, especially bacteria, that cause disease",
+    vi:"(n) Vi trùng — vi sinh vật, đặc biệt là vi khuẩn, gây ra bệnh tật",
+    ex:"Children are taught from an early age to wash their hands to remove germs before eating.",
+    quizSentences:[
+      "The disinfectant spray was designed to kill 99 percent of _____ on kitchen surfaces.",
+      "Covering your mouth when you cough prevents _____ from spreading to those around you.",
+      "Lister realised that _____ entering wounds from the air or by touch were responsible for infection."
+    ]
+  },
+  {
+    word:"eliminate",pos:"verb",
+    def:"to completely remove or get rid of something",
+    vi:"(v) Loại bỏ hoàn toàn — xóa bỏ hoặc triệt tiêu điều gì đó",
+    ex:"The new filtering system was designed to eliminate all traces of contaminants from the drinking water.",
+    quizSentences:[
+      "The government's goal was to _____ extreme poverty in the country within a generation.",
+      "Applying heat was one of the earliest methods used to _____ bacteria from surgical equipment.",
+      "The team worked hard to _____ all possible sources of error from the experiment."
+    ]
+  },
+  {
+    word:"flesh",pos:"noun",
+    def:"the soft tissue of the body, especially the muscles and fat beneath the skin",
+    vi:"(n) Thịt, mô mềm — mô mềm của cơ thể, đặc biệt là cơ và mỡ dưới da",
+    ex:"The wound was deep enough to expose the flesh beneath the skin.",
+    quizSentences:[
+      "The surgeon carefully cut through the _____ to reach the damaged bone underneath.",
+      "The cold was so intense that it felt as though it was cutting through to the _____.",
+      "Heat sterilisation was impractical for use on living _____, so a chemical solution was sought instead."
+    ]
+  },
+  {
+    word:"disinfectant",pos:"noun",
+    def:"a chemical substance used to kill bacteria and other harmful microorganisms on surfaces or instruments",
+    vi:"(n) Chất khử trùng — hoá chất dùng để tiêu diệt vi khuẩn và vi sinh vật có hại trên bề mặt",
+    ex:"The cleaner sprayed disinfectant on all the surfaces in the kitchen before wiping them down.",
+    quizSentences:[
+      "Lister used carbolic acid as a _____ to clean his hands and instruments before operations.",
+      "The hospital increased its use of _____ wipes after a rise in hospital-acquired infections.",
+      "A strong _____ was applied to all surfaces in the ward after the outbreak was confirmed."
+    ]
+  },
+  {
+    word:"sewers",pos:"noun",
+    def:"underground pipes or channels that carry waste water and sewage away from buildings",
+    vi:"(n) Cống thoát nước — ống hoặc kênh ngầm dẫn nước thải ra khỏi các toà nhà",
+    ex:"The Victorian engineers who built London's sewer system saved countless lives by improving public health.",
+    quizSentences:[
+      "The city's old _____ were unable to cope with the volume of waste produced by the growing population.",
+      "Workers discovered a network of ancient _____ beneath the city centre during the construction work.",
+      "Carbolic acid was already being used to treat _____ when Lister realised it might also work in surgery."
+    ]
+  },
+  {
+    word:"sterilise",pos:"verb",
+    def:"to make something completely clean and free from bacteria or other microorganisms",
+    vi:"(v) Tiệt trùng — làm cho thứ gì đó hoàn toàn sạch sẽ, không còn vi khuẩn",
+    ex:"All surgical instruments must be sterilised before and after every procedure.",
+    quizSentences:[
+      "The nurse used an autoclave to _____ the equipment before it was prepared for the operating theatre.",
+      "It is essential to _____ baby bottles thoroughly to protect infants from harmful bacteria.",
+      "Lister used carbolic acid to _____ not only his instruments but also the surrounding air."
+    ]
+  },
+  {
+    word:"bandages",pos:"noun",
+    def:"strips of material used to bind and protect wounds or injured parts of the body",
+    vi:"(n) Băng gạc — dải vải dùng để băng bó vết thương hoặc bộ phận bị thương",
+    ex:"The paramedic wrapped tight bandages around the wound to slow the bleeding.",
+    quizSentences:[
+      "Lister soaked his _____ in carbolic acid solution to prevent infection entering wounds during surgery.",
+      "The nurse changed the patient's _____ twice a day to keep the wound clean and monitor its healing.",
+      "Clean _____ and basic wound care were among the most important items in a field medic's kit."
+    ]
+  },
+  {
+    word:"airborne",pos:"adj",
+    def:"carried or spread through the air",
+    vi:"(adj) Lây qua không khí — được mang hoặc phát tán qua không khí",
+    ex:"Certain respiratory diseases are airborne and can spread rapidly in enclosed spaces.",
+    quizSentences:[
+      "Lister sprayed carbolic acid into the air during operations to kill _____ germs near the wound.",
+      "The health authority issued guidance on how to reduce the risk of _____ infections in schools.",
+      "Pollen and dust mites are common _____ allergens that affect millions of people each year."
+    ]
+  },
+  {
+    word:"refining",pos:"verb",
+    def:"improving something by making small changes to remove faults or improve quality",
+    vi:"(v) Hoàn thiện, cải tiến — cải thiện điều gì đó bằng cách thực hiện các thay đổi nhỏ để nâng cao chất lượng",
+    ex:"The engineers spent months refining the design before it was ready for mass production.",
+    quizSentences:[
+      "Lister spent over a year _____ his antiseptic techniques before publishing his results.",
+      "The chef continued _____ the recipe after each trial, adjusting seasoning and cooking times.",
+      "She kept _____ her argument until every part of it was supported by solid evidence."
+    ]
+  },
+  {
+    word:"procedures",pos:"noun",
+    def:"established or official ways of doing something; medical operations or treatments",
+    vi:"(n) Quy trình / Thủ thuật — cách thức được thiết lập để thực hiện điều gì đó; ca phẫu thuật hoặc điều trị",
+    ex:"All medical procedures must be carried out in accordance with strict safety guidelines.",
+    quizSentences:[
+      "The hospital introduced new _____ for sterilising equipment after the infection outbreak.",
+      "Staff were trained to follow the correct _____ when dealing with hazardous materials.",
+      "Minor surgical _____ can often be performed under local anaesthesia as outpatient treatments."
+    ]
+  },
+  {
+    word:"revolutionary",pos:"adj",
+    def:"completely new and likely to have a great effect; involving or causing a complete change",
+    vi:"(adj) Mang tính cách mạng — hoàn toàn mới và có khả năng tạo ra thay đổi lớn",
+    ex:"The invention of the printing press was revolutionary, transforming the spread of knowledge across Europe.",
+    quizSentences:[
+      "Lister's ideas were considered _____ because they challenged everything surgeons had previously believed.",
+      "The new battery technology is _____ in that it can store ten times more energy than existing solutions.",
+      "The artist's _____ approach to painting made her one of the most influential figures of the twentieth century."
+    ]
+  },
+  {
+    word:"expense",pos:"noun",
+    def:"the cost of something; the amount of money needed to do or buy something",
+    vi:"(n) Chi phí, tốn kém — số tiền cần thiết để làm hoặc mua điều gì đó",
+    ex:"The expense of implementing the new system was a major concern for the smaller hospitals.",
+    quizSentences:[
+      "Many doctors avoided using Lister's methods because of the _____ of the equipment required.",
+      "Renovating a historic building is often a significant _____ for the organisations that own them.",
+      "The company covered the _____ of relocating its employees to the new offices."
+    ]
+  },
+  {
+    word:"appointed",pos:"verb",
+    def:"officially chosen for a job or position",
+    vi:"(v) Được bổ nhiệm — được chính thức lựa chọn cho một chức vụ hoặc công việc",
+    ex:"She was appointed head of department after her predecessor retired unexpectedly.",
+    quizSentences:[
+      "Lister was _____ Professor of Surgery at King's College Hospital in London in 1877.",
+      "The board _____ a new chief executive to lead the company through its financial recovery.",
+      "He was _____ as the official spokesperson for the organisation at the age of just thirty-two."
+    ]
+  },
+  {
+    word:"antiseptics",pos:"noun",
+    def:"substances that prevent the growth of microorganisms and are used to clean wounds or skin",
+    vi:"(n) Thuốc sát trùng — chất ngăn ngừa sự phát triển của vi sinh vật, dùng để làm sạch vết thương",
+    ex:"The nurse applied antiseptics to the graze before covering it with a clean dressing.",
+    quizSentences:[
+      "Modern surgery relies on _____ to prevent infection during and after operations.",
+      "Lister's development of _____ based on carbolic acid saved an enormous number of lives.",
+      "The pharmacy sells a range of _____ in liquid and cream form for treating minor skin injuries."
+    ]
+  }
+];
+
+var currentTab = 'glossary';
+var filterText = '';
+var fcOrder = WORDS.map(function(_,i){return i;});
+var fcIndex = 0;
+var fcFlipped = false;
+var quizQs = [];
+var qIndex = 0;
+var qScore = 0;
+var qAnswered = false;
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  ['glossary','flashcards','quiz'].forEach(function(t) {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById(t+'-tab').style.display = t===tab ? 'block' : 'none';
+  });
+  if (tab === 'glossary') renderGlossary();
+  else if (tab === 'flashcards') { fcIndex=0; fcFlipped=false; renderFlashcard(); }
+  else startQuiz();
+}
+
+function renderGlossary() {
+  var f = filterText;
+  var list = WORDS.filter(function(w) {
+    return w.word.toLowerCase().indexOf(f) > -1 || w.def.toLowerCase().indexOf(f) > -1 || w.vi.toLowerCase().indexOf(f) > -1;
+  });
+  var html = '<div class="search-bar"><input type="text" placeholder="Search words..." value="' + f + '" oninput="filterSearch(this.value)"></div><div class="word-list">';
+  list.forEach(function(w, i) {
+    var slug = encodeURIComponent(w.word.split(' ')[0].toLowerCase());
+    html += '<div class="word-entry" onclick="toggleEntry(' + i + ')">';
+    html += '<div class="word-header"><span class="word-title">' + w.word + '</span><span class="word-pos">' + w.pos + '</span></div>';
+    html += '<div class="word-body" id="entry-' + i + '">';
+    html += '<div class="definition">' + w.def + '</div>';
+    html += '<div class="vi-label">&#x1F1FB;&#x1F1F3; Ti&#7871;ng Vi&#7879;t</div>';
+    html += '<div class="vi-translation">' + w.vi + '</div>';
+    html += '<div class="example">&ldquo;' + w.ex + '&rdquo;</div>';
+    html += '<a class="ox-link" href="https://www.oxfordlearnersdictionaries.com/definition/english/' + slug + '" target="_blank">View in Oxford Learner\'s Dictionary &#8599;</a>';
+    html += '</div></div>';
+  });
+  html += '</div>';
+  document.getElementById('glossary-tab').innerHTML = html;
+}
+
+function filterSearch(v) {
+  filterText = v.toLowerCase();
+  renderGlossary();
+  var inp = document.querySelector('#glossary-tab input');
+  if (inp) inp.focus();
+}
+
+function toggleEntry(i) {
+  var el = document.getElementById('entry-' + i);
+  if (el) el.classList.toggle('open');
+}
+
+function renderFlashcard() {
+  var w = WORDS[fcOrder[fcIndex]];
+  var html = '<div class="fc-progress">' + (fcIndex+1) + ' / ' + WORDS.length + '</div>';
+  html += '<button class="shuffle-btn" onclick="shuffleFC()">&#x1F500; Shuffle</button>';
+  html += '<div class="fc-card" onclick="flipCard()">';
+  html += '<div class="fc-inner' + (fcFlipped ? ' flipped' : '') + '" id="fcInner">';
+  html += '<div class="fc-face fc-front"><h2>' + w.word + '</h2><p>tap to reveal definition</p></div>';
+  html += '<div class="fc-face fc-back">';
+  html += '<div class="pos">' + w.pos + '</div>';
+  html += '<div class="def">' + w.def + '</div>';
+  html += '<div class="vi">' + w.vi + '</div>';
+  html += '</div></div></div>';
+  html += '<div class="fc-nav"><button onclick="fcNav(-1)">&#8592; Prev</button><button class="primary" onclick="fcNav(1)">Next &#8594;</button></div>';
+  document.getElementById('flashcards-tab').innerHTML = html;
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  var el = document.getElementById('fcInner');
+  if (el) el.classList.toggle('flipped', fcFlipped);
+}
+
+function fcNav(d) {
+  fcIndex = (fcIndex + d + WORDS.length) % WORDS.length;
+  fcFlipped = false;
+  renderFlashcard();
+}
+
+function shuffleFC() {
+  for (var i = fcOrder.length-1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i+1));
+    var tmp = fcOrder[i]; fcOrder[i] = fcOrder[j]; fcOrder[j] = tmp;
+  }
+  fcIndex = 0; fcFlipped = false; renderFlashcard();
+}
+
+function startQuiz() {
+  quizQs = buildQuiz();
+  qIndex = 0; qScore = 0; qAnswered = false;
+  renderQuiz();
+}
+
+function buildQuiz() {
+  var pool = WORDS.slice().sort(function(){return Math.random()-0.5;}).slice(0, Math.min(15, WORDS.length));
+  var result = [];
+  for (var p = 0; p < pool.length; p++) {
+    var w = pool[p];
+    var type = Math.random() > 0.5 ? 'def' : 'fill';
+    var wrongs = [];
+    var candidates = WORDS.slice().sort(function(){return Math.random()-0.5;});
+    for (var c = 0; c < candidates.length && wrongs.length < 3; c++) {
+      if (candidates[c].word !== w.word) wrongs.push(candidates[c]);
+    }
+    if (type === 'def') {
+      var opts = [{text: w.def, correct: true}];
+      for (var wi = 0; wi < wrongs.length; wi++) opts.push({text: wrongs[wi].def, correct: false});
+      opts.sort(function(){return Math.random()-0.5;});
+      result.push({type:'def', word:w.word, opts:opts, explanation:'"' + w.word + '": ' + w.def});
+    } else {
+      var sentence = pickRandom(w.quizSentences);
+      var opts2 = [{text: w.word, correct: true}];
+      for (var wi2 = 0; wi2 < wrongs.length; wi2++) opts2.push({text: wrongs[wi2].word, correct: false});
+      opts2.sort(function(){return Math.random()-0.5;});
+      result.push({type:'fill', word:w.word, sentence:sentence, opts:opts2, explanation:'"' + w.word + '": ' + w.def});
+    }
+  }
+  return result;
+}
+
+function renderQuiz() {
+  var tab = document.getElementById('quiz-tab');
+  if (qIndex >= quizQs.length) {
+    var pct = Math.round(qScore / quizQs.length * 100);
+    var msg = pct >= 80 ? 'Excellent! You know these words well.' : pct >= 60 ? 'Good effort! Review the ones you missed.' : 'Keep studying — try the flashcards and come back!';
+    tab.innerHTML = '<div class="result-box"><div class="score-big">' + qScore + '/' + quizQs.length + '</div><h2>Quiz complete!</h2><p>' + msg + '</p><button class="restart-btn" onclick="startQuiz()">Try again</button></div>';
+    return;
+  }
+  var q = quizQs[qIndex];
+  var prog = (qIndex / quizQs.length * 100).toFixed(0);
+  var questionText = q.type === 'def'
+    ? 'What does <span class="qword">' + q.word + '</span> mean?'
+    : 'Choose the word that best completes the sentence:<br><br><em>&ldquo;' + q.sentence + '&rdquo;</em>';
+  var choicesHTML = '';
+  for (var i = 0; i < q.opts.length; i++) {
+    choicesHTML += '<button class="choice" id="choice-' + i + '" onclick="answerQuiz(' + i + ')">' + q.opts[i].text + '</button>';
+  }
+  var html = '<div class="quiz-meta"><span>Score: ' + qScore + ' / ' + quizQs.length + '</span><span>Q' + (qIndex+1) + ' of ' + quizQs.length + '</span></div>';
+  html += '<div class="progress-bar"><div class="progress-fill" style="width:' + prog + '%"></div></div>';
+  html += '<div class="quiz-q"><div class="qtype">' + (q.type==='def' ? 'Choose the correct definition' : 'Fill in the blank') + '</div><div class="qtext">' + questionText + '</div></div>';
+  html += '<div class="choices">' + choicesHTML + '</div>';
+  html += '<div class="feedback" id="feedback"></div>';
+  html += '<button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next question &#8594;</button>';
+  tab.innerHTML = html;
+}
+
+function answerQuiz(i) {
+  if (qAnswered) return;
+  qAnswered = true;
+  var q = quizQs[qIndex];
+  for (var idx = 0; idx < q.opts.length; idx++) {
+    var btn = document.getElementById('choice-' + idx);
+    if (btn) {
+      btn.classList.add('disabled');
+      if (q.opts[idx].correct) btn.classList.add('correct');
+    }
+  }
+  var fb = document.getElementById('feedback');
+  var nb = document.getElementById('nextBtn');
+  if (q.opts[i].correct) {
+    qScore++;
+    if (fb) { fb.textContent = '\u2713 Correct! ' + q.explanation; fb.className = 'feedback correct show'; }
+  } else {
+    var chosen = document.getElementById('choice-' + i);
+    if (chosen) chosen.classList.add('wrong');
+    if (fb) { fb.textContent = '\u2717 Not quite. ' + q.explanation; fb.className = 'feedback wrong show'; }
+  }
+  if (nb) nb.classList.add('show');
+}
+
+function nextQuestion() {
+  qAnswered = false;
+  qIndex++;
+  renderQuiz();
+}
+
+renderGlossary();
+</script>
+</body>
+</html>
